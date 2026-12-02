@@ -5,6 +5,20 @@ import User from "../models/User.js";
 import Property from "../models/Property.js";
 
 const properties = [
+    {
+    title: "Luxury Mountain Retreat",
+    description: "A peaceful mountain villa with beautiful valley views, modern interiors and a private balcony.",
+    category: "Villa",
+    city: "Manali",
+    state: "Himachal Pradesh",
+    address: "Old Manali",
+    pricePerNight: 4999,
+    maxGuests: 6,
+    bedrooms: 3,
+    bathrooms: 2,
+    amenities: ["WiFi", "Kitchen", "Parking", "Mountain View", "Balcony"],
+    featured: false
+  },
   {
     title: "Ocean Breeze Villa",
     description: "Relax in a tropical villa featuring a private pool, spacious bedrooms and beautiful outdoor seating near the beaches of Goa.",
@@ -142,20 +156,55 @@ const properties = [
   }
 ];
 
+const getPropertyImages = (item) => {
+  if (item.city === "Goa") {
+    return [
+      `https://images.unsplash.com/photo-${item.photo}?auto=format&fit=crop&w=1200&q=80`
+    ];
+  }
+
+  const folder = item.city.toLowerCase();
+
+  return [
+    "exterior",
+    "living",
+    "bedroom",
+    "bathroom",
+    "kitchen"
+  ].map(
+    name => `/images/properties/${folder}/${name}.jpg`
+  );
+};
+
 const seed = async () => {
   try {
     await mongoose.connect(process.env.MONGODB_URI);
 
     console.log("MongoDB connected");
 
-    const host = await User.findOne({
-      email: "host@homelyhub.demo",
-      role: "host"
-    });
+    let host = await User.findOne({
+  email: "host@homelyhub.demo",
+  role: "host"
+});
 
-    if (!host) {
-      throw new Error("Demo host account not found");
-    }
+if (!host) {
+  const password = process.env.DEMO_HOST_PASSWORD;
+
+  if (!password || password.length < 8) {
+    throw new Error(
+      "Set DEMO_HOST_PASSWORD before creating the demo host"
+    );
+  }
+
+  host = await User.create({
+    name: "Demo Host",
+    email: "host@homelyhub.demo",
+    password,
+    role: "host"
+  });
+
+  console.log("Demo host created");
+}
 
     let inserted = 0;
     let skipped = 0;
@@ -188,9 +237,7 @@ const seed = async () => {
         bedrooms: item.bedrooms,
         bathrooms: item.bathrooms,
         amenities: item.amenities,
-        images: [
-          `https://images.unsplash.com/photo-${item.photo}?auto=format&fit=crop&w=1200&q=80`
-        ],
+        images: getPropertyImages(item),
         featured: item.featured,
         isActive: true
       });
