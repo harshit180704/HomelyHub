@@ -8,3 +8,7 @@ coverage/
 .vscode/
 .DS_Store
 Thumbs.db
+
+/frontend/public/images/*.html
+/frontend/public/images/*_files/
+*.download
