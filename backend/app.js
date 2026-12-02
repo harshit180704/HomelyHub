@@ -6,6 +6,7 @@ import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import mongoose from "mongoose";
+import authRoutes from "./routes/authRoutes.js";
 
 const app = express();
 
@@ -50,6 +51,10 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
+// 404 handler
 app.use((req, res) => {
   res.status(404).json({
     success: false,
@@ -57,6 +62,7 @@ app.use((req, res) => {
   });
 });
 
+// Global error handler
 app.use((err, req, res, next) => {
   console.error(err.message);
 
