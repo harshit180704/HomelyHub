@@ -13,6 +13,8 @@ import MainLayout from "./layouts/MainLayout";
 import Home from "./pages/Home";
 import AuthPage from "./pages/AuthPage";
 import PropertyDetails from "./pages/PropertyDetails";
+import MyBookings from "./pages/MyBookings";
+import Wishlist from "./pages/Wishlist";
 
 function ComingSoon({ title }) {
   return (
@@ -57,7 +59,7 @@ export default function App() {
               path="wishlist"
               element={
                 <ProtectedRoute>
-                  <ComingSoon title="Your wishlist" />
+                  <Wishlist />
                 </ProtectedRoute>
               }
             />
@@ -66,7 +68,7 @@ export default function App() {
               path="bookings"
               element={
                 <ProtectedRoute>
-                  <ComingSoon title="Your bookings" />
+                  <MyBookings />
                 </ProtectedRoute>
               }
             />
