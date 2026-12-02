@@ -1,90 +1,92 @@
 
-import { useEffect, useState } from "react";
-import { House, CheckCircle2 } from "lucide-react";
-import { propertyAPI } from "./api/services";
-import { getErrorMessage } from "./api/client";
 import {
-  formatCurrency,
-  fallbackImage
-} from "./utils/format";
+  BrowserRouter,
+  Routes,
+  Route,
+  Link
+} from "react-router-dom";
+
+import { Toaster } from "react-hot-toast";
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+import MainLayout from "./layouts/MainLayout";
+import Home from "./pages/Home";
+import AuthPage from "./pages/AuthPage";
+import PropertyDetails from "./pages/PropertyDetails";
+
+function ComingSoon({ title }) {
+  return (
+    <div className="page-container py-24 text-center">
+      <h1 className="text-3xl font-bold">{title}</h1>
+      <p className="text-muted mt-4">
+        This page is currently being developed.
+      </p>
+      <Link to="/" className="inline-block text-primary font-semibold mt-6">
+        Return to explore
+      </Link>
+    </div>
+  );
+}
 
 export default function App() {
-  const [properties, setProperties] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    propertyAPI.getAll({ limit: 20 })
-      .then(({ data }) => {
-        setProperties(data.properties);
-      })
-      .catch((err) => {
-        setError(getErrorMessage(err));
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }, []);
-
   return (
-    <main className="page-container py-10">
-      <div className="flex items-center gap-3 mb-8">
-        <House className="text-primary" size={36} />
+    <BrowserRouter>
+      <AuthProvider>
+        <Toaster position="top-right" />
 
-        <h1 className="text-3xl font-bold text-primary">
-          HomelyHub
-        </h1>
-      </div>
+        <Routes>
+          <Route element={<MainLayout />}>
+            <Route index element={<Home />} />
 
-      {loading && (
-        <p>Connecting to backend...</p>
-      )}
+            <Route
+              path="login"
+              element={<AuthPage key="login" mode="login" />}
+            />
 
-      {error && (
-        <p className="text-red-600">{error}</p>
-      )}
+            <Route
+              path="register"
+              element={<AuthPage key="register" mode="register" />}
+            />
 
-      {!loading && !error && (
-        <>
-          <div className="flex items-center gap-2 text-success mb-6">
-            <CheckCircle2 size={22} />
-            <p className="font-semibold">
-              Backend connected — {properties.length} properties loaded
-            </p>
-          </div>
+            <Route
+              path="properties/:id"
+              element={<PropertyDetails />}
+            />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {properties.map((property) => (
-              <article key={property._id}>
-                <img
-                  src={property.images?.[0] || fallbackImage}
-                  alt={property.title}
-                  className="w-full aspect-[5/4] object-cover rounded-2xl"
-                  onError={(event) => {
-                    event.currentTarget.onerror = null;
-                    event.currentTarget.src = fallbackImage;
-                  }}
-                />
+            <Route
+              path="wishlist"
+              element={
+                <ProtectedRoute>
+                  <ComingSoon title="Your wishlist" />
+                </ProtectedRoute>
+              }
+            />
 
-                <h2 className="font-semibold mt-3">
-                  {property.title}
-                </h2>
+            <Route
+              path="bookings"
+              element={
+                <ProtectedRoute>
+                  <ComingSoon title="Your bookings" />
+                </ProtectedRoute>
+              }
+            />
 
-                <p className="text-muted text-sm">
-                  {property.location.city}, India
-                </p>
+            <Route
+              path="host"
+              element={
+                <ProtectedRoute role="host">
+                  <ComingSoon title="Host dashboard" />
+                </ProtectedRoute>
+              }
+            />
 
-                <p className="mt-2">
-                  <strong>
-                    {formatCurrency(property.pricePerNight)}
-                  </strong>
-                  {" / night"}
-                </p>
-              </article>
-            ))}
-          </div>
-        </>
-      )}
-    </main>
+            <Route
+              path="*"
+              element={<ComingSoon title="Page not found" />}
+            />
+          </Route>
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
