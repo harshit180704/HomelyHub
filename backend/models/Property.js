@@ -72,6 +72,10 @@ const propertySchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  bookingVersion: {
+  type: Number,
+  default: 0
+  },
   isActive: {
     type: Boolean,
     default: true
