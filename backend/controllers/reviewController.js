@@ -42,7 +42,7 @@ export const createReview = async (req, res, next) => {
         const property = await Property.findOneAndUpdate(
           { _id: propertyId, isActive: true },
           { $inc: { bookingVersion: 1 } },
-          { new: true, session }
+          { returnDocument: "after", session }
         );
 
         if (!property) {

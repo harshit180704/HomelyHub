@@ -62,7 +62,7 @@ export const addToWishlist = async (req, res, next) => {
       },
       {
         upsert: true,
-        new: true
+        returnDocument: "after"
       }
     );
 

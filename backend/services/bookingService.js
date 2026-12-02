@@ -78,7 +78,7 @@ export const createBooking = async (userId, data) => {
           $inc: { bookingVersion: 1 }
         },
         {
-          new: true,
+          returnDocument: "after",
           session
         }
       );

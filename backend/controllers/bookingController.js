@@ -89,7 +89,7 @@ export const cancelBooking = async (req, res, next) => {
           cancelledAt: new Date()
         }
       },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!booking) {
