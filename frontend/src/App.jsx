@@ -15,6 +15,7 @@ import AuthPage from "./pages/AuthPage";
 import PropertyDetails from "./pages/PropertyDetails";
 import MyBookings from "./pages/MyBookings";
 import Wishlist from "./pages/Wishlist";
+import HostDashboard from "./pages/HostDashboard";
 
 function ComingSoon({ title }) {
   return (
@@ -77,7 +78,7 @@ export default function App() {
               path="host"
               element={
                 <ProtectedRoute role="host">
-                  <ComingSoon title="Host dashboard" />
+                  <HostDashboard />
                 </ProtectedRoute>
               }
             />
