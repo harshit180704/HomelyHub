@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Heart, Star, Users, BedDouble } from "lucide-react";
 import toast from "react-hot-toast";
 
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { wishlistAPI } from "../api/services";
 import { getErrorMessage } from "../api/client";
 import { formatCurrency, fallbackImage } from "../utils/format";

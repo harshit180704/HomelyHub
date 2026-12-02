@@ -9,13 +9,18 @@ import toast from "react-hot-toast";
 
 import { propertyAPI, reviewAPI } from "../api/services";
 import { getErrorMessage } from "../api/client";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { formatDate } from "../utils/format";
 import PropertyGallery from "../components/PropertyGallery";
 import BookingPanel from "../components/BookingPanel";
 
 export default function PropertyDetails() {
   const { id } = useParams();
+
+  return <PropertyDetailsContent key={id} id={id} />;
+}
+
+function PropertyDetailsContent({ id }) {
   const { user } = useAuth();
 
   const [property, setProperty] = useState(null);
@@ -30,10 +35,7 @@ export default function PropertyDetails() {
   useEffect(() => {
     let active = true;
 
-    setLoading(true);
-    setError("");
-    setReviewError("");
-    setReviews([]);
+
 
     propertyAPI.getById(id)
       .then(({ data }) => {

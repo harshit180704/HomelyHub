@@ -31,8 +31,8 @@ export default function MyBookings() {
 
   const loadBookings = async () => {
     try {
-      setError("");
       const { data } = await bookingAPI.getMine();
+      setError("");
       setBookings(data.bookings || []);
     } catch (error) {
       setError(getErrorMessage(error));
@@ -42,8 +42,26 @@ export default function MyBookings() {
   };
 
   useEffect(() => {
-    loadBookings();
+    let active = true;
+
+    bookingAPI.getMine()
+      .then(({ data }) => {
+        if (!active) return;
+        setBookings(data.bookings || []);
+        setError("");
+      })
+      .catch(error => {
+        if (active) setError(getErrorMessage(error));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
     window.scrollTo(0, 0);
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const cancelBooking = async (id) => {

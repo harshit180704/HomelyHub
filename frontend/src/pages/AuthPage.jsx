@@ -6,7 +6,7 @@ import {
 import { House, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
 
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { getErrorMessage } from "../api/client";
 
 export default function AuthPage({ mode = "login" }) {

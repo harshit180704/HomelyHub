@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { ShieldCheck, CalendarDays } from "lucide-react";
 import toast from "react-hot-toast";
 
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { bookingAPI } from "../api/services";
 import { getErrorMessage } from "../api/client";
 import {

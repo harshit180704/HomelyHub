@@ -5,7 +5,7 @@ import {
   Plus, RefreshCw
 } from "lucide-react";
 
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import {
   analyticsAPI,
   propertyAPI,
@@ -37,9 +37,11 @@ export default function HostDashboard() {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null);
 
-  const loadDashboard = async () => {
-    setLoading(true);
-    setError("");
+  const loadDashboard = async (showLoading = true) => {
+    if (showLoading) {
+      setLoading(true);
+      setError("");
+    }
 
     try {
       const [analyticsResult, propertyResult, bookingResult] =
@@ -60,8 +62,33 @@ export default function HostDashboard() {
   };
 
   useEffect(() => {
-    loadDashboard();
+    let active = true;
+
+    Promise.all([
+      analyticsAPI.getHost(),
+      propertyAPI.getMine(),
+      bookingAPI.getHostBookings()
+    ])
+      .then(([a, p, b]) => {
+        if (!active) return;
+
+        setAnalytics(a.data.analytics);
+        setProperties(p.data.properties || []);
+        setBookings(b.data.bookings || []);
+        setError("");
+      })
+      .catch(error => {
+        if (active) setError(getErrorMessage(error));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
     window.scrollTo(0, 0);
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const addProperty = () => {
@@ -101,7 +128,7 @@ export default function HostDashboard() {
         <div className="flex gap-3">
           <button
             disabled={loading}
-            onClick={loadDashboard}
+            onClick={() => loadDashboard()}
             className="border border-gray-300 rounded-xl px-4 py-3 flex items-center gap-2"
           >
             <RefreshCw
@@ -146,7 +173,7 @@ export default function HostDashboard() {
         <div className="bg-red-50 rounded-xl p-6 text-red-700">
           <p>{error}</p>
           <button
-            onClick={loadDashboard}
+            onClick={() => loadDashboard()}
             className="underline font-semibold mt-3"
           >
             Try again

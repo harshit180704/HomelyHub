@@ -22,9 +22,8 @@ export default function Wishlist() {
 
   const loadWishlist = async () => {
     try {
-      setError("");
-
       const { data } = await wishlistAPI.getAll();
+      setError("");
 
       const items =
         data.properties ||
@@ -45,8 +44,38 @@ export default function Wishlist() {
   };
 
   useEffect(() => {
-    loadWishlist();
+    let active = true;
+
+    wishlistAPI.getAll()
+      .then(({ data }) => {
+        if (!active) return;
+
+        const items =
+          data.properties ||
+          data.wishlist ||
+          data.items ||
+          [];
+
+        setProperties(
+          items
+            .map(item => item.property || item)
+            .filter(item => item?._id && item?.title)
+        );
+
+        setError("");
+      })
+      .catch(error => {
+        if (active) setError(getErrorMessage(error));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
     window.scrollTo(0, 0);
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const removeProperty = async (id) => {

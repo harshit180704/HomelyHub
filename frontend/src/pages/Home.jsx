@@ -8,7 +8,7 @@ import {
 
 import { propertyAPI, wishlistAPI } from "../api/services";
 import { getErrorMessage } from "../api/client";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import PropertyCard from "../components/PropertyCard";
 
 const categories = [
@@ -25,10 +25,20 @@ const categories = [
 export default function Home() {
   const { user } = useAuth();
 
+  return (
+    <HomeContent
+      key={user?.id || user?._id || "anonymous"}
+      user={user}
+    />
+  );
+}
+
+function HomeContent({ user }) {
+
   const [properties, setProperties] = useState([]);
   const [savedIds, setSavedIds] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [requestResult, setRequestResult] = useState(null);
+
   const [destination, setDestination] = useState("");
   const [guests, setGuests] = useState("");
   const [search, setSearch] = useState("");
@@ -42,11 +52,16 @@ export default function Home() {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
 
+  const requestKey = JSON.stringify([
+    search, guestFilter, category,
+    maxPrice, sort, featured, page
+  ]);
+
+  const loading = requestResult?.key !== requestKey;
+  const error = loading ? "" : requestResult?.error || "";
+
   useEffect(() => {
     let active = true;
-
-    setLoading(true);
-    setError("");
 
     propertyAPI.getAll({
       search: search || undefined,
@@ -60,33 +75,45 @@ export default function Home() {
     })
       .then(({ data }) => {
         if (!active) return;
+
         setProperties(data.properties);
         setTotal(data.total);
         setTotalPages(data.totalPages);
+
+        setRequestResult({
+          key: requestKey,
+          error: ""
+        });
       })
-      .catch((err) => {
-        if (active) setError(getErrorMessage(err));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+      .catch(err => {
+        if (!active) return;
+
+        setRequestResult({
+          key: requestKey,
+          error: getErrorMessage(err)
+        });
       });
 
     return () => { active = false; };
-  }, [search, guestFilter, category, maxPrice, sort, featured, page]);
+  }, [
+    search, guestFilter, category,
+    maxPrice, sort, featured, page, requestKey
+  ]);
 
   useEffect(() => {
     let active = true;
 
-    if (!user) {
-      setSavedIds([]);
-      return;
-    }
+    if (!user) return;
 
     wishlistAPI.getAll()
       .then(({ data }) => {
-        if (active) {
-          setSavedIds(data.wishlist.map(item => item.property._id));
-        }
+        if (!active) return;
+
+        setSavedIds(
+          (data.wishlist || [])
+            .map(item => item.property?._id)
+            .filter(Boolean)
+        );
       })
       .catch(() => {});
 

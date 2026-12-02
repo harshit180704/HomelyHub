@@ -1,18 +1,14 @@
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState
-} from "react";
-
+import { useEffect, useState } from "react";
+import { AuthContext } from "./authStore";
 import { authAPI } from "../api/services";
-
-const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+
+  const [loading, setLoading] = useState(
+    () => Boolean(localStorage.getItem("homelyhub_token"))
+  );
 
   const logout = () => {
     localStorage.removeItem("homelyhub_token");
@@ -21,21 +17,31 @@ export function AuthProvider({ children }) {
   };
 
   useEffect(() => {
+    let active = true;
+
     const restoreSession = async () => {
       const token = localStorage.getItem("homelyhub_token");
 
-      if (!token) {
-        setLoading(false);
-        return;
-      }
+      if (!token) return;
 
       try {
         const { data } = await authAPI.me();
-        setUser(data.user);
+
+        if (
+          active &&
+          localStorage.getItem("homelyhub_token") === token
+        ) {
+          setUser(data.user);
+        }
       } catch {
-        logout();
+        if (
+          active &&
+          localStorage.getItem("homelyhub_token") === token
+        ) {
+          logout();
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
@@ -47,6 +53,8 @@ export function AuthProvider({ children }) {
     );
 
     return () => {
+      active = false;
+
       window.removeEventListener(
         "homelyhub:unauthorized",
         logout
@@ -54,7 +62,7 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const saveSession = (data) => {
+  const saveSession = data => {
     localStorage.setItem("homelyhub_token", data.token);
 
     localStorage.setItem(
@@ -66,12 +74,12 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
-  const login = async (credentials) => {
+  const login = async credentials => {
     const { data } = await authAPI.login(credentials);
     return saveSession(data);
   };
 
-  const register = async (details) => {
+  const register = async details => {
     const { data } = await authAPI.register(details);
     return saveSession(data);
   };
@@ -92,5 +100,3 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   );
 }
-
-export const useAuth = () => useContext(AuthContext);
